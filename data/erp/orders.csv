@@ -1,0 +1,10 @@
+order,customer,part,qty,due,programme,status
+SO-9001,Nordhaven Air,A-300,2,2026-12-21,Osprey,shipped
+SO-9002,Nordhaven Air,A-300,2,2027-02-05,Osprey,open
+SO-9003,Calder Aviation,A-210,4,2027-01-28,Kestrel,open
+SO-9004,Calder Aviation,C-100,10,2027-01-29,Kestrel,open
+SO-9005,Sorrel Helicopters,C-150,10,2027-02-12,Osprey,open
+SO-9006,Nordhaven Air,A-210,6,2027-02-19,Osprey,open
+SO-9007,Calder Aviation,A-200,2,2027-02-03,Kestrel,open
+SO-9008,Sorrel Helicopters,C-160,30,2027-01-27,Kestrel,open
+SO-9009,Sorrel Helicopters,C-120,40,2027-02-26,Osprey,open

@@ -1,0 +1,11 @@
+id,lot,vendor,test,result,tested
+QC-1,L-4471,V-771,tensile,pass,2026-12-02
+QC-2,L-4472,V-771,tensile,pass,2026-12-15
+QC-3,L-4480,V-772,tensile,pass,2026-11-16
+QC-4,L-4501,V-772,tensile,pass,2026-10-30
+QC-5,L-4510,V-801,tensile,pass,2026-10-08
+QC-6,L-4520,V-801,tensile,pass,2026-10-08
+QC-7,L-4521,V-801,tensile,pass,2026-12-22
+QC-8,L-4530,V-780,dimension,pass,2026-11-06
+QC-9,L-4540,V-790,leak,pass,2026-11-20
+QC-10,L-4545,V-790,leak,pass,2026-12-04

@@ -1,0 +1,17 @@
+number,name,kind
+M-164,Titanium 6Al-4V bar (kg),TitaniumAlloy
+M-175,Aluminium 7075 plate (kg),AluminiumAlloy
+M-143,Steel 4340 bar (kg),AlloySteel
+M-130,Steel 300M bar (kg),AlloySteel
+C-100,Actuator rod,Component
+C-110,Cylinder housing,Component
+C-120,Gland nut,Component
+C-130,Bearing set,Component
+C-140,Seal kit,Component
+C-141,Seal kit type B,Component
+C-150,Attach bracket,Component
+C-160,Locking pin,Component
+A-200,Nose gear actuator,Assembly
+A-210,Door actuator,Assembly
+A-220,Bracket assembly,Assembly
+A-300,Nose gear unit,Assembly

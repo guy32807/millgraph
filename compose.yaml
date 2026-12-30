@@ -1,0 +1,115 @@
+# Everything Millgraph needs, on this computer only: every port is tied to 127.0.0.1.
+# The passwords here are for practice. A real system gets them from a secret store.
+#
+#   docker compose up --build --wait                 the whole system: open http://localhost:4300
+#   docker compose up -d --wait postgres graph       only the data stores, for tests and development
+#   MILLGRAPH_MODEL=ollama:gpt-oss:20b docker compose up -d worker api        with a real model from this computer
+
+x-service: &service
+  image: ${COMPOSE_PROJECT_NAME}-services
+  pull_policy: never  # it's built once, by the setup service below
+  restart: on-failure
+  environment: &environment
+    MILLGRAPH_DATABASE_URL: postgresql://millgraph:practice-only@postgres/millgraph
+    MILLGRAPH_GRAPH_URL: http://graph:7878
+    MILLGRAPH_TOOLS_URL: http://tools:9302/mcp
+    MILLGRAPH_PARTNER_URL: http://partner:9301
+    MILLGRAPH_MODEL: ${MILLGRAPH_MODEL:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    OLLAMA_HOST: http://host.docker.internal:11434
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    setup: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    ports: ["127.0.0.1:5344:5432"]
+    environment: { POSTGRES_USER: millgraph, POSTGRES_PASSWORD: practice-only, POSTGRES_DB: millgraph }
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: pg_isready -U millgraph -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  # The knowledge graph. It speaks SPARQL over HTTP, so another store can take its place.
+  graph:
+    image: ghcr.io/oxigraph/oxigraph:0.5.14
+    command: serve --location /data --bind 0.0.0.0:7878 --union-default-graph --timeout-s 10
+    ports: ["127.0.0.1:9303:7878"]
+    volumes: ["graph:/data"]
+
+  # Runs once: the tables, and then the graph from the factory's data. The other services wait for it.
+  setup:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile }
+    command: sh -c "python -m millgraph.db && python -m millgraph.build && python -m millgraph.actions"
+    restart: on-failure:5
+    depends_on:
+      postgres: { condition: service_healthy }
+      graph: { condition: service_started }
+
+  tools:
+    <<: *service
+    command: python -m millgraph.tools_server
+    healthcheck: &port-open
+      test: python -c "import os, socket; socket.create_connection(('127.0.0.1', int(os.environ['PORT'])), 2)"
+      interval: 3s
+      start_period: 20s
+      retries: 10
+    environment: { <<: *environment, PORT: "9302" }
+
+  # Plays another company. It gets its own key and nothing of ours: no database, no graph.
+  partner:
+    <<: *service
+    command: python -m millgraph.partner
+    environment: { MILLGRAPH_PARTNER_URL: "http://partner:9301", PORT: "9301" }
+    healthcheck: *port-open
+
+  worker:
+    <<: *service
+    command: python -m millgraph.worker
+    stop_grace_period: 20s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      tools: { condition: service_healthy }
+      partner: { condition: service_healthy }
+
+  api:
+    <<: *service
+    ports: ["127.0.0.1:9300:9300"]
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9300/healthz', timeout=3)"
+      interval: 3s
+      start_period: 20s
+      retries: 10
+
+  web:
+    build: ./web
+    ports: ["127.0.0.1:4300:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:8080/
+      interval: 3s
+      retries: 10
+
+  # Only for the lesson that asks the same questions in Cypher: docker compose --profile compare up -d --wait neo4j
+  neo4j:
+    image: neo4j:2026-community
+    profiles: [compare]
+    ports: ["127.0.0.1:7344:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/practice-only
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 128m
+    healthcheck:
+      test: cypher-shell -u neo4j -p practice-only "RETURN 1"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  postgres:
+  graph:

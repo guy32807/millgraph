@@ -1,0 +1,31 @@
+@prefix mg:  <https://millgraph.example/ns#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# OWL adds what follows from the data. SHACL refuses data that can't be right.
+mg:LotShape a sh:NodeShape ; sh:targetClass mg:Lot ;
+  sh:property [ sh:path mg:ofPart ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mg:Part ;
+                sh:message "A lot has exactly one known part" ] ;
+  sh:property [ sh:path mg:onHand ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ;
+                sh:message "A lot has one quantity, and it isn't negative" ] ;
+  sh:or ( [ sh:path mg:suppliedBy ; sh:minCount 1 ] [ sh:path [ sh:inversePath mg:produced ] ; sh:minCount 1 ] ) ;
+  sh:message "A lot was bought or made: one of the two must be known" .
+
+mg:UseShape a sh:NodeShape ; sh:targetClass mg:Use ;
+  sh:property [ sh:path mg:from ; sh:minCount 1 ; sh:class mg:Supply ;
+                sh:message "A work order takes parts from a lot or purchase order that exists" ] ;
+  sh:property [ sh:path mg:quantity ; sh:minExclusive 0 ; sh:message "A used quantity is more than zero" ] .
+
+mg:OrderShape a sh:NodeShape ; sh:targetClass mg:Order ;
+  sh:property [ sh:path mg:due ; sh:minCount 1 ; sh:datatype xsd:date ; sh:message "An order has a due date" ] ;
+  sh:property [ sh:path mg:programme ; sh:minCount 1 ; sh:message "An order belongs to a programme" ] .
+
+mg:WorkOrderShape a sh:NodeShape ; sh:targetClass mg:WorkOrder ;
+  sh:sparql [ sh:message "Planned at a work center that isn't qualified for the part" ;
+    sh:select """
+      SELECT $this WHERE {
+        $this <https://millgraph.example/ns#state> "planned" ;
+              <https://millgraph.example/ns#makes> ?part ;
+              <https://millgraph.example/ns#at> ?center .
+        FILTER NOT EXISTS { ?center <https://millgraph.example/ns#qualifiedFor> ?part }
+      }""" ] .

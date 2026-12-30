@@ -1,0 +1,32 @@
+@prefix mg:   <https://millgraph.example/ns#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# What exists. A subclass is a promise: every titanium bar is also a material and a part.
+mg:Part            a owl:Class .
+mg:Material        a owl:Class ; rdfs:subClassOf mg:Part .
+mg:TitaniumAlloy   a owl:Class ; rdfs:subClassOf mg:Material .
+mg:AluminiumAlloy  a owl:Class ; rdfs:subClassOf mg:Material .
+mg:AlloySteel      a owl:Class ; rdfs:subClassOf mg:Material .
+mg:Component       a owl:Class ; rdfs:subClassOf mg:Part .
+mg:Assembly        a owl:Class ; rdfs:subClassOf mg:Part .
+mg:Supply          a owl:Class ; rdfs:comment "Something a work order can take parts from." .
+mg:Lot             a owl:Class ; rdfs:subClassOf mg:Supply .
+mg:PurchaseOrder   a owl:Class ; rdfs:subClassOf mg:Supply .
+mg:Supplier        a owl:Class .
+mg:WorkOrder       a owl:Class .
+mg:WorkCenter      a owl:Class .
+mg:Order           a owl:Class .
+mg:Certificate     a owl:Class .
+mg:Document        a owl:Class .
+mg:Use             a owl:Class ; rdfs:comment "One work order taking a quantity from one supply." .
+
+# The chain from a bar of metal to an aircraft. Each step is its own property, and all of them are also leadsTo.
+# So one short question, leadsTo+, follows the whole chain, whatever kinds of step it has.
+mg:leadsTo   a owl:ObjectProperty ; rdfs:comment "A fault here can reach there." .
+mg:usedIn    a owl:ObjectProperty ; rdfs:subPropertyOf mg:leadsTo ; rdfs:domain mg:Supply ; rdfs:range mg:WorkOrder .
+mg:produced  a owl:ObjectProperty ; rdfs:subPropertyOf mg:leadsTo ; rdfs:domain mg:WorkOrder ; rdfs:range mg:Lot .
+mg:delivers  a owl:ObjectProperty ; rdfs:subPropertyOf mg:leadsTo ; rdfs:domain mg:WorkOrder ; rdfs:range mg:Order .
+
+mg:suppliedBy a owl:ObjectProperty ; rdfs:range mg:Supplier ; owl:inverseOf mg:supplies .
+mg:supplies   a owl:ObjectProperty .
