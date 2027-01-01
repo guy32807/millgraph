@@ -1,5 +1,7 @@
 # Millgraph
 
+**Try it:** https://millgraph-demo.vercel.app (runs in your browser, nothing to install)
+
 A desk for supply problems in a factory that makes aircraft parts. A supplier writes that a lot is bad. A team of AI agents finds out what it reaches and what can be done. Fixed rules check the proposal, a person decides, and only then does code change anything.
 
 It's a personal practice project. The factory, its people and its data are invented.
@@ -30,6 +32,23 @@ Or Claude, which is paid and which I haven't tested here:
 # ant auth login works for ./dev.sh. The containers need a key.
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 MILLGRAPH_MODEL=anthropic:claude-opus-5-6 ./dev.sh
+```
+
+## The demo
+
+The page at millgraph-demo.vercel.app needs no server. Millgraph's own Python runs inside it with [Pyodide](https://pyodide.org): the API, the worker, the team, the policy and the changes. Your cases stay in your page, and a reload starts over.
+
+| In the full system | In the demo |
+|---|---|
+| PostgreSQL | PostgreSQL too, compiled for the browser (PGlite), with the same migrations |
+| LangGraph, with MCP and A2A between the services | `web/demo/python/`: the same steps and the same tool checks, called directly |
+| An AI model, or the fixed rules | The fixed rules |
+| The graph is built when the services start | The same graph, built when the page is made |
+
+`npm run test:demo` runs all 15 cases in the demo and expects the same result as the full system gives.
+
+```sh
+cd web && npm run build:demo   # the page is then in web/dist
 ```
 
 ## What's inside

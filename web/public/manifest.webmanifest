@@ -1,0 +1,21 @@
+{
+  "name": "Millgraph",
+  "short_name": "Millgraph",
+  "description": "A supplier sends bad news. A team of AI agents finds out what it reaches and proposes a fix, fixed rules check it, and a person decides. Try the demo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f4e79",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

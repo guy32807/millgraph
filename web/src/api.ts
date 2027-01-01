@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { DEMO } from "./demo";
 
 export type Status = "queued" | "working" | "question" | "approval" | "done" | "rejected" | "handed_over" | "failed";
 export type Person = { id: string; name: string; title: string; role: "planner" | "approver" };
@@ -57,13 +58,16 @@ export class ApiError extends Error {
   }
 }
 
+/** In the demo, Millgraph runs in this page and answers itself. */
+const send = async (address: string, init: RequestInit) => (DEMO ? (await import("../demo/client")).send(address, init) : fetch(address, init));
+
 export async function call<T>(path: string, body?: unknown): Promise<T> {
-  const reply = await fetch(`/api${path}`, {
+  const reply = await send(`/api${path}`, {
     method: body ? "POST" : "GET",
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined,
   }).catch(() => {
-    throw new ApiError(0, "The server can't be reached. Check that Millgraph is running.");
+    throw new ApiError(0, DEMO ? "The demo didn't start. Check your connection, and load the page again." : "The server can't be reached. Check that Millgraph is running.");
   });
   const data = await reply.json().catch(() => null);
   if (reply.ok) return data as T;
@@ -99,11 +103,17 @@ export function useSteps(id: string): Step[] {
   const [steps, setSteps] = useState<Step[]>([]);
   useEffect(() => {
     setSteps([]);
-    const source = new EventSource(`/api/cases/${id}/events`);
-    source.onmessage = (m) => {
-      const step = JSON.parse(m.data) as Step;
+    const address = `/api/cases/${id}/events`;
+    const hear = (data: string) => {
+      const step = JSON.parse(data) as Step;
       setSteps((old) => (old.some((s) => s.id === step.id) ? old : [...old, step]));
     };
+    if (DEMO) {
+      const listening = import("../demo/client").then(({ listen }) => listen(address, hear));
+      return () => void listening.then((stop) => stop());
+    }
+    const source = new EventSource(address);
+    source.onmessage = (m) => hear(m.data);
     return () => source.close();
   }, [id]);
   return steps;

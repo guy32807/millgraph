@@ -111,3 +111,6 @@ meter { width: 72px; vertical-align: middle; }
   .steps .who { text-align: left; }
   .steps .busy { padding-left: 0; }
 }
+
+.about { padding: 8px 24px; background: #1f4e79; color: #fff; font-size: 0.9rem; text-align: center; }
+.about a { color: inherit; }

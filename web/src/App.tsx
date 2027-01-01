@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { ApiError, call, type Person, useMe } from "./api";
+import { DEMO, SOURCE } from "./demo";
 import { CasePage } from "./pages/Case";
 import { Cases } from "./pages/Cases";
 import { Evaluations } from "./pages/Evaluations";
@@ -9,8 +10,31 @@ import { GraphPage } from "./pages/Graph";
 import { Problem } from "./ui";
 
 export function App() {
+  return (
+    <>
+      {DEMO && <About />}
+      <Desk />
+    </>
+  );
+}
+
+const About = () => (
+  <aside className="about">
+    <strong>Demo with invented data.</strong> Millgraph's own agents, rules and database run inside this page, with fixed rules in
+    place of an AI model. A reload starts over. <a href={SOURCE}>See the code and the full system</a>
+  </aside>
+);
+
+function Desk() {
   const me = useMe();
-  if (me.isPending) return <main className="narrow">Loading…</main>;
+  if (me.isPending)
+    return (
+      <main className="narrow">
+        <h1>Millgraph</h1>
+        <p>A supplier sends bad news. A team of agents finds out what it touches and what can be done. You decide.</p>
+        <p role="status">{DEMO ? "Starting the factory in your browser. The first time takes a few seconds…" : "Loading…"}</p>
+      </main>
+    );
   if (me.error instanceof ApiError && me.error.status === 401) return <SignIn />;
   if (me.error)
     return (

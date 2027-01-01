@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:demo": "tsc --noEmit && vite build --mode demo && node demo/files.mjs --into-dist",
+    "test:demo": "node --test demo/demo.test.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.109.0",
@@ -15,6 +17,7 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^24.19.5",
@@ -22,6 +25,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^29.1.1",
+    "oxigraph": "^0.5.14",
+    "pyodide": "^314.0.8",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
